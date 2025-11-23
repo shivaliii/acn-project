@@ -1,0 +1,80 @@
+# Module 3: Access Control (.htaccess)
+# IP-based restrictions and security settings
+
+# Disable Directory Browsing (Security)
+Options -Indexes
+
+# Enable Rewrite Engine (if needed for clean URLs)
+# RewriteEngine On
+
+# Block access to sensitive configuration files
+<FilesMatch "^(config|auth_session|db_config)\.php$">
+    Require all denied
+</FilesMatch>
+
+# Protect database folder
+<Files "office_db.sql">
+    Require all denied
+</Files>
+
+# IP-based Access Control
+# Uncomment the lines below to restrict access to specific IPs only
+# This implements Module 3: Access Control
+
+# Default: Allow all (comment out for IP restriction)
+Require all granted
+
+# Option 1: Allow only localhost (for testing)
+# Require ip 127.0.0.1
+# Require ip ::1
+
+# Option 2: Allow specific LAN IPs (for office intranet)
+# Require ip 127.0.0.1
+# Require ip 192.168.1.0/24
+Require ip 192.168.29.218
+# Replace 192.168.1.5 with your actual computer's IP address
+
+# Option 3: Deny specific IPs
+# Require all granted
+# Require not ip 192.168.1.100
+
+# Custom Error Pages (optional)
+# ErrorDocument 403 /error/403.html
+# ErrorDocument 404 /error/404.html
+
+# Prevent access to .htaccess itself
+<Files .htaccess>
+    Require all denied
+</Files>
+
+# Security Headers (optional but recommended)
+<IfModule mod_headers.c>
+    # Prevent clickjacking
+    Header set X-Frame-Options "SAMEORIGIN"
+    
+    # Prevent MIME type sniffing
+    Header set X-Content-Type-Options "nosniff"
+    
+    # Enable XSS protection
+    Header set X-XSS-Protection "1; mode=block"
+    
+    # Referrer Policy
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Force HTTPS (uncomment if using SSL - Module 2)
+# <IfModule mod_rewrite.c>
+#     RewriteEngine On
+#     RewriteCond %{HTTPS} off
+#     RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# </IfModule>
+
+# PHP Settings (optional)
+<IfModule mod_php7.c>
+    php_value upload_max_filesize 10M
+    php_value post_max_size 10M
+    php_value max_execution_time 300
+    php_value max_input_time 300
+    php_flag display_errors off
+    php_flag log_errors on
+</IfModule>
